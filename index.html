@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة برومبتات Claude Code</title>
+<style>
+:root{
+  --bg:#0A0C0B; --card:#111513; --card2:#0E1211; --line:rgba(255,255,255,.07);
+  --mint:#A9F0C6; --txt:#F2F5F3; --dim:#93A29A; --dim2:#6E7C75;
+  --r:20px; --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--txt);
+  font-family:"SF Arabic","Geeza Pro","Noto Naskh Arabic","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.6;
+  padding-bottom:56px;
+}
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background:
+    radial-gradient(760px 420px at 82% -8%, rgba(169,240,198,.10), transparent 62%),
+    radial-gradient(620px 380px at 6% 8%, rgba(169,240,198,.05), transparent 66%);
+}
+.wrap{position:relative; z-index:1; max-width:1120px; margin:0 auto; padding:0 20px}
+
+/* header */
+header{padding:34px 0 0}
+.brand{display:flex; align-items:center; gap:12px}
+.mark{width:34px;height:34px;position:relative;flex:0 0 auto}
+.mark i{position:absolute;left:50%;top:2px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:var(--mint);box-shadow:0 0 14px rgba(169,240,198,.55)}
+.mark b{position:absolute;left:50%;bottom:3px;width:26px;height:13px;margin-left:-13px;border:3.5px solid #fff;border-top:0;border-radius:0 0 26px 26px}
+h1{font-size:clamp(24px,4.4vw,36px); line-height:1.25; margin:16px 0 6px; font-weight:700; letter-spacing:-.2px}
+h1 span{color:var(--mint)}
+.sub{color:var(--dim); font-size:15px; margin:0 0 22px}
+.sub b{color:#fff;font-weight:600}
+
+/* search */
+.search{position:relative; margin:0 0 16px}
+.search input{
+  width:100%; padding:15px 48px 15px 16px; font:inherit; font-size:15px; color:var(--txt);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid var(--line); border-radius:16px; outline:none;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  transition:border-color .22s var(--ease), box-shadow .22s var(--ease);
+}
+.search input::placeholder{color:var(--dim2)}
+.search input:focus{border-color:rgba(169,240,198,.45); box-shadow:0 0 0 4px rgba(169,240,198,.08)}
+.search .mag{position:absolute; inset-inline-start:16px; top:50%; transform:translateY(-50%); width:18px;height:18px; opacity:.55}
+.search .mag:before{content:"";position:absolute;inset:0 4px 4px 0;border:2px solid var(--dim);border-radius:50%}
+.search .mag:after{content:"";position:absolute;inset-inline-end:0;bottom:0;width:8px;height:2px;background:var(--dim);transform:rotate(45deg);transform-origin:right center;border-radius:2px}
+.kbd{position:absolute; inset-inline-end:14px; top:50%; transform:translateY(-50%); font-size:11px; color:var(--dim2); border:1px solid var(--line); border-radius:6px; padding:2px 6px; font-family:ui-monospace,monospace}
+
+/* tabs */
+.tabs{display:flex; gap:8px; overflow-x:auto; padding:2px 2px 14px; scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:0 0 auto; font:inherit; font-size:14px; color:var(--dim); cursor:pointer;
+  background:rgba(255,255,255,.03); border:1px solid var(--line); border-radius:14px;
+  padding:9px 14px; display:flex; align-items:center; gap:7px;
+  transition:color .2s var(--ease), background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
+}
+.tab em{font-style:normal; font-size:11px; color:var(--dim2); background:rgba(255,255,255,.05); border-radius:8px; padding:1px 6px}
+.tab:hover{color:#fff; border-color:rgba(255,255,255,.16)}
+.tab:active{transform:scale(.97)}
+.tab.on{color:#0A0C0B; background:var(--mint); border-color:var(--mint); font-weight:600}
+.tab.on em{color:rgba(10,12,11,.62); background:rgba(10,12,11,.12)}
+
+/* grid */
+.count{margin:0 0 12px; font-size:12px; color:var(--dim2); padding-inline-start:2px}
+.grid{display:grid; grid-template-columns:1fr; gap:14px; padding-bottom:8px}
+@media(min-width:820px){ .grid{grid-template-columns:1fr 1fr} }
+
+.card{
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+  border:1px solid var(--line); border-radius:var(--r); padding:18px 18px 16px;
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  animation:in .34s var(--ease) both; animation-delay:calc(var(--i) * 14ms);
+  display:flex; flex-direction:column;
+  transition:border-color .22s var(--ease), transform .22s var(--ease);
+}
+.card:hover{border-color:rgba(255,255,255,.14)}
+.card.hide{display:none}
+@keyframes in{from{opacity:0; transform:translateY(10px) scale(.995)} to{opacity:1; transform:none}}
+.card-top{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px}
+.badge{font-size:11px; color:var(--dim); border:1px solid var(--line); background:rgba(255,255,255,.04); border-radius:9px; padding:3px 8px}
+.badge.start{color:#0A0C0B; background:var(--mint); border-color:var(--mint); font-weight:600}
+.card h3{margin:0 0 4px; font-size:17px; font-weight:700; letter-spacing:-.1px}
+.card .desc{margin:0 0 12px; color:var(--dim); font-size:13.5px; line-height:1.65}
+.card-foot{display:flex; margin-top:9px}
+pre{
+  margin:0; padding:13px 14px; font-size:13px; line-height:1.62; color:#DCE7E0;
+  background:var(--card2); border:1px solid var(--line); border-radius:14px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  white-space:pre-wrap; word-break:break-word; text-align:left;
+  max-height:210px; overflow:auto;
+}
+.copy{
+  display:flex; align-items:center; gap:6px; font:inherit; font-size:12px; font-weight:600;
+  color:var(--mint); cursor:pointer; padding:6px 11px; border-radius:11px;
+  border:1px solid rgba(169,240,198,.3);
+  background:rgba(169,240,198,.10);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  transition:background .2s var(--ease), transform .18s var(--ease), border-color .2s var(--ease);
+}
+.copy:hover{background:rgba(169,240,198,.18)}
+.copy:active{transform:scale(.95)}
+.copy .ico{width:12px;height:12px;position:relative}
+.copy .ico:before{content:"";position:absolute;inset:0 2px 2px 0;border:1.6px solid currentColor;border-radius:3px}
+.copy .ico:after{content:"";position:absolute;inset:2px 0 0 2px;border:1.6px solid currentColor;border-radius:3px;background:var(--card)}
+.copy.done{color:#0A0C0B; background:var(--mint); border-color:var(--mint)}
+.copy.done .ico:after{background:transparent}
+.note{margin:10px 0 0; font-size:12px; color:var(--dim2); border-inline-start:2px solid rgba(169,240,198,.35); padding-inline-start:9px}
+
+.empty{display:none; text-align:center; color:var(--dim); padding:40px 0; font-size:15px}
+.empty.on{display:block}
+
+/* footer cta */
+.cta{
+  margin:34px 0 0; padding:22px; border-radius:24px; text-align:center;
+  background:linear-gradient(180deg,rgba(169,240,198,.10),rgba(169,240,198,.03));
+  border:1px solid rgba(169,240,198,.22);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.cta h4{margin:0 0 6px; font-size:17px}
+.cta p{margin:0 0 14px; color:var(--dim); font-size:13.5px}
+.cta a{
+  display:inline-flex; align-items:center; gap:8px; text-decoration:none; font-weight:700; font-size:14px;
+  color:#0A0C0B; background:var(--mint); padding:11px 18px; border-radius:14px;
+  transition:transform .18s var(--ease), box-shadow .2s var(--ease);
+  box-shadow:0 6px 22px rgba(169,240,198,.18);
+}
+.cta a:active{transform:scale(.97)}
+footer.src{margin:22px 0 0; text-align:center; color:var(--dim2); font-size:12px}
+footer.src a{color:var(--dim); text-decoration:none; border-bottom:1px dotted rgba(255,255,255,.2)}
+
+/* toast */
+.toast{
+  position:fixed; inset-inline:0; bottom:22px; margin:auto; width:max-content; z-index:9;
+  background:var(--mint); color:#0A0C0B; font-weight:700; font-size:13px;
+  padding:9px 16px; border-radius:12px; opacity:0; transform:translateY(10px);
+  transition:opacity .22s var(--ease), transform .22s var(--ease); pointer-events:none;
+}
+.toast.on{opacity:1; transform:none}
+@media (prefers-reduced-motion:reduce){ *{animation:none!important; transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><div class="mark"><i></i><b></b></div>
+      <span style="color:var(--dim);font-size:13px">لسان · مكتبة</span></div>
+    <h1>مكتبة برومبتات <span>Claude Code</span></h1>
+    <p class="sub"><b>٥٢</b> برومبت جاهز للنسخ، من توثيق Anthropic الرسمي، مقسّمين على مراحل الشغل.</p>
+    <div class="search">
+      <span class="mag"></span>
+      <input id="q" type="search" placeholder="دوّر بالعربي أو بالإنجليزي…" autocomplete="off">
+      <span class="kbd">/</span>
+    </div>
+    <div class="tabs" id="tabs"><button class="tab on" data-s="all"><span>الكل</span><em>٥٢</em></button><button class="tab" data-s="discover"><span>استكشاف</span><em>٧</em></button><button class="tab" data-s="design"><span>تصميم</span><em>٦</em></button><button class="tab" data-s="build"><span>بناء</span><em>٢٠</em></button><button class="tab" data-s="test"><span>اختبار</span><em>٣</em></button><button class="tab" data-s="debug"><span>إصلاح</span><em>٨</em></button><button class="tab" data-s="review"><span>مراجعة</span><em>٨</em></button></div>
+    <p class="count" id="count"></p>
+  </header>
+
+  <main class="grid" id="grid"><article class="card" data-s="discover" data-h="اتعرّف على الريبو نظرة عامة على المشروع: المعمارية، المجلدات المهمة، وإزاي الأجزاء مترابطة. give me an overview of this codebase: architecture, key directories, and how the pieces connect get oriented in a new repository تعرّف على المشروع" style="--i:0"><div class="card-top"><span class="badge">تعرّف على المشروع</span><span class="badge start">ابدأ من هنا</span></div><h3>اتعرّف على الريبو</h3><p class="desc">نظرة عامة على المشروع: المعمارية، المجلدات المهمة، وإزاي الأجزاء مترابطة.</p><pre dir="ltr" lang="en">give me an overview of this codebase: architecture, key directories, and how the pieces connect</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="discover" data-h="افهم كود مش فاهمه يشرح ملف معيّن ومسار البيانات جواه، ويطلعلك الشرح صفحة html فيها رسمة. explain what src/scheduler/queue.ts does and how data flows through it. write it up as an html page with a diagram, then open it in my browser explain unfamiliar code افهم الكود" style="--i:1"><div class="card-top"><span class="badge">افهم الكود</span></div><h3>افهم كود مش فاهمه</h3><p class="desc">يشرح ملف معيّن ومسار البيانات جواه، ويطلعلك الشرح صفحة HTML فيها رسمة.</p><pre dir="ltr" lang="en">explain what src/scheduler/queue.ts does and how data flows through it. write it up as an HTML page with a diagram, then open it in my browser</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="discover" data-h="دوّر على مكان الحاجة تسأله: فين بنتحقق من نوع الملفات المرفوعة؟ وهو يدورلك على المكان. where do we validate uploaded file types? find where something happens افهم الكود" style="--i:2"><div class="card-top"><span class="badge">افهم الكود</span><span class="badge start">ابدأ من هنا</span></div><h3>دوّر على مكان الحاجة</h3><p class="desc">تسأله: فين بنتحقق من نوع الملفات المرفوعة؟ وهو يدورلك على المكان.</p><pre dir="ltr" lang="en">where do we validate uploaded file types?</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="discover" data-h="اعرف هيتكسر إيه قبل ما تمسح دالة أو helper، يشوف إيه اللي هيتأثر ويقولك. what would break if i deleted the retrywithbackoff helper? check what breaks before you delete افهم الكود" style="--i:3"><div class="card-top"><span class="badge">افهم الكود</span></div><h3>اعرف هيتكسر إيه</h3><p class="desc">قبل ما تمسح دالة أو helper، يشوف إيه اللي هيتأثر ويقولك.</p><pre dir="ltr" lang="en">what would break if I deleted the retryWithBackoff helper?</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="discover" data-h="تتبّع تاريخ الكود يقرا الـcommit history لملف ويحكيلك الكود اتطوّر إزاي وليه. look through the commit history of internal/auth/session.go and summarize how it evolved and why trace how code evolved افهم الكود" style="--i:4"><div class="card-top"><span class="badge">افهم الكود</span></div><h3>تتبّع تاريخ الكود</h3><p class="desc">يقرا الـcommit history لملف ويحكيلك الكود اتطوّر إزاي وليه.</p><pre dir="ltr" lang="en">look through the commit history of internal/auth/session.go and summarize how it evolved and why</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="discover" data-h="حدّد حجم التغيير يسأل نفسه: أنا محتاج ألمس أنهي ملفات عشان أضيف الحاجة دي؟ which files would i need to touch to add a dark mode toggle to settings? scope a change before you start افهم الكود" style="--i:5"><div class="card-top"><span class="badge">افهم الكود</span></div><h3>حدّد حجم التغيير</h3><p class="desc">يسأل نفسه: أنا محتاج ألمس أنهي ملفات عشان أضيف الحاجة دي؟</p><pre dir="ltr" lang="en">which files would I need to touch to add a dark mode toggle to settings?</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="discover" data-h="اسأل الكود سؤال منتج تمشي معاه من الواجهة لحد النتيجة: بيحصل إيه لما المستخدم يدوس تصدير pdf. i am a pm. walk me through what happens when a user clicks export to pdf, from the ui down to the result ask the codebase a product question افهم الكود" style="--i:6"><div class="card-top"><span class="badge">افهم الكود</span></div><h3>اسأل الكود سؤال منتج</h3><p class="desc">تمشي معاه من الواجهة لحد النتيجة: بيحصل إيه لما المستخدم يدوس تصدير PDF.</p><pre dir="ltr" lang="en">I am a PM. walk me through what happens when a user clicks Export to PDF, from the UI down to the result</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="design" data-h="خطّط قبل ما تكتب يخطّط إعادة هيكلة وحدة ويطلعلك قايمة الملفات، من غير ما يعدّل حاجة. plan how to refactor the payment module to support multiple currencies. list the files you would change, but don&#x27;t edit anything yet plan a multi-file change before touching code تخطيط" style="--i:7"><div class="card-top"><span class="badge">تخطيط</span></div><h3>خطّط قبل ما تكتب</h3><p class="desc">يخطّط إعادة هيكلة وحدة ويطلعلك قايمة الملفات، من غير ما يعدّل حاجة.</p><pre dir="ltr" lang="en">plan how to refactor the payment module to support multiple currencies. list the files you would change, but don&#x27;t edit anything yet</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="design" data-h="اكتب سبيك بمقابلة يقابلك أسئلة عن التنفيذ والـux والحالات الحدّية، وبعدها يكتب الـspec في ملف. i want to build per-workspace rate limits. interview me about implementation, ux, edge cases, and tradeoffs until we have covered everything, then write the spec to spec.md draft a spec by interview تخطيط" style="--i:8"><div class="card-top"><span class="badge">تخطيط</span></div><h3>اكتب سبيك بمقابلة</h3><p class="desc">يقابلك أسئلة عن التنفيذ والـUX والحالات الحدّية، وبعدها يكتب الـspec في ملف.</p><pre dir="ltr" lang="en">I want to build per-workspace rate limits. interview me about implementation, UX, edge cases, and tradeoffs until we have covered everything, then write the spec to SPEC.md</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="design" data-h="حوّل ميتنج لتاسكات يقرا ملاحظات الاجتماع، يكتب الـaction items، ويعمل تيكت لكل واحدة بمعايير قبول. read @meeting-notes.md and write up the action items, then create a ticket in our issue tracker for each one, with acceptance criteria turn a meeting into tickets تخطيط" style="--i:9"><div class="card-top"><span class="badge">تخطيط</span></div><h3>حوّل ميتنج لتاسكات</h3><p class="desc">يقرا ملاحظات الاجتماع، يكتب الـaction items، ويعمل تيكت لكل واحدة بمعايير قبول.</p><pre dir="ltr" lang="en">read @meeting-notes.md and write up the action items, then create a ticket in our issue tracker for each one, with acceptance criteria</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">محتاج تربط الـissue tracker (كونكتور أو MCP).</p></article><article class="card" data-s="design" data-h="احصر الحالات الحدّية يطلعلك حالات الخطأ والفراغ والحالات الحدّية لتدفق معيّن قبل التصميم. list the error states, empty states, and edge cases for the file upload flow that the design needs to cover map edge cases before building تخطيط" style="--i:10"><div class="card-top"><span class="badge">تخطيط</span></div><h3>احصر الحالات الحدّية</h3><p class="desc">يطلعلك حالات الخطأ والفراغ والحالات الحدّية لتدفق معيّن قبل التصميم.</p><pre dir="ltr" lang="en">list the error states, empty states, and edge cases for the file upload flow that the design needs to cover</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="design" data-h="حوّل الموكاب لبروتوتايب تبعتله صورة موكاب وهو يبني بروتوتايب قابل للضغط بنفس الشكل والحالات. here is a mockup. build a working prototype i can click through, matching the layout and states shown turn a mockup into a working prototype بروتوتايب" style="--i:11"><div class="card-top"><span class="badge">بروتوتايب</span></div><h3>حوّل الموكاب لبروتوتايب</h3><p class="desc">تبعتله صورة موكاب وهو يبني بروتوتايب قابل للضغط بنفس الشكل والحالات.</p><pre dir="ltr" lang="en">here is a mockup. build a working prototype I can click through, matching the layout and states shown</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">الصق أو اسحب صورة الموكاب قبل البرومبت.</p></article><article class="card" data-s="design" data-h="نفّذ من سكرين شوت ينفّذ التصميم، ياخد سكرين شوت، يقارنه بالأصل، ويصلّح الفروق. implement this design, then take a screenshot of the result, compare it to the original, and fix any differences implement from a screenshot and self-check بروتوتايب" style="--i:12"><div class="card-top"><span class="badge">بروتوتايب</span></div><h3>نفّذ من سكرين شوت</h3><p class="desc">ينفّذ التصميم، ياخد سكرين شوت، يقارنه بالأصل، ويصلّح الفروق.</p><pre dir="ltr" lang="en">implement this design, then take a screenshot of the result, compare it to the original, and fix any differences</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">محتاج طريقة ياخد بيها سكرين شوت (ديسكتوب، أو Chrome extension / Playwright MCP).</p></article><article class="card" data-s="build" data-h="امشي على النمط الموجود يشوف الـwebhook القديم مكتوب إزاي ويبني الجديد بنفس الطريقة. look at how the existing webhook handler is implemented to understand the pattern, then build a payments webhook handler the same way follow an existing pattern تنفيذ" style="--i:13"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>امشي على النمط الموجود</h3><p class="desc">يشوف الـwebhook القديم مكتوب إزاي ويبني الجديد بنفس الطريقة.</p><pre dir="ltr" lang="en">look at how the existing webhook handler is implemented to understand the pattern, then build a payments webhook handler the same way</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="ولّد توثيق يلاقي الدوال العامة اللي من غير تعليقات ويضيفها بنفس ستايل الملف. find the public functions in src/auth/ without jsdoc comments and add them, matching the style already used in the file generate docs for undocumented code تنفيذ" style="--i:14"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>ولّد توثيق</h3><p class="desc">يلاقي الدوال العامة اللي من غير تعليقات ويضيفها بنفس ستايل الملف.</p><pre dir="ltr" lang="en">find the public functions in src/auth/ without JSDoc comments and add them, matching the style already used in the file</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="ضيف فيتشر صغيرة مثال: endpoint بيرجّع إصدار التطبيق ومدة التشغيل. add a /health endpoint that returns the app version and uptime add a small, well-defined feature تنفيذ" style="--i:15"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>ضيف فيتشر صغيرة</h3><p class="desc">مثال: endpoint بيرجّع إصدار التطبيق ومدة التشغيل.</p><pre dir="ltr" lang="en">add a /health endpoint that returns the app version and uptime</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="ابني أداة داخلية مثال: كانبان بسيط بتلات أعمدة بـhtml وcss وjs خالص، ويفتحه في المتصفح. create a drag-and-drop kanban board with three columns using html, css, and vanilla javascript, then open it in my browser build a small internal tool from scratch تنفيذ" style="--i:16"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>ابني أداة داخلية</h3><p class="desc">مثال: كانبان بسيط بتلات أعمدة بـHTML وCSS وJS خالص، ويفتحه في المتصفح.</p><pre dir="ltr" lang="en">create a drag-and-drop Kanban board with three columns using HTML, CSS, and vanilla JavaScript, then open it in my browser</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="خلّص إيشو من الألف للياء يقرا الإيشو، ينفّذ الإصلاح، ويشغّل التيستات. read issue #312, implement the fix, and run the tests work an issue end to end تنفيذ" style="--i:17"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>خلّص إيشو من الألف للياء</h3><p class="desc">يقرا الإيشو، ينفّذ الإصلاح، ويشغّل التيستات.</p><pre dir="ltr" lang="en">read issue #312, implement the fix, and run the tests</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">محتاج gh CLI مسجّل دخول، أو GitHub ككونكتور.</p></article><article class="card" data-s="build" data-h="عدّل نص في كل المشروع يلاقي كل مكان فيه جملة معيّنة، يعرضه في السياق، ويغيّرها كلها. find every place we say &quot;sign up free&quot; or a close variant, show me each one in context, then update them all to &quot;start free trial&quot;. leave tests and the changelog alone find and update copy across the codebase تنفيذ" style="--i:18"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>عدّل نص في كل المشروع</h3><p class="desc">يلاقي كل مكان فيه جملة معيّنة، يعرضه في السياق، ويغيّرها كلها.</p><pre dir="ltr" lang="en">find every place we say &quot;Sign up free&quot; or a close variant, show me each one in context, then update them all to &quot;Start free trial&quot;. leave tests and the changelog alone</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="اكتب مستند من أمثلة قديمة يقرا المستندات القديمة يتعلم الهيكل واللغة، ويكتب الجديد بنفس الروح. read the privacy impact assessments in legal/pia/ to learn the structure and voice, then draft a new one for the new analytics integration draft a document from past examples تنفيذ" style="--i:19"><div class="card-top"><span class="badge">تنفيذ</span></div><h3>اكتب مستند من أمثلة قديمة</h3><p class="desc">يقرا المستندات القديمة يتعلم الهيكل واللغة، ويكتب الجديد بنفس الروح.</p><pre dir="ltr" lang="en">read the privacy impact assessments in legal/pia/ to learn the structure and voice, then draft a new one for the new analytics integration</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="test" data-h="اكتب تيستات وصلّح يكتب تيستات لملف، يشغّلها، ويصلّح أي فشل. write tests for app/parsers/feed.py, run them, and fix any failures write tests, run them, fix failures تيستات" style="--i:20"><div class="card-top"><span class="badge">تيستات</span><span class="badge start">ابدأ من هنا</span></div><h3>اكتب تيستات وصلّح</h3><p class="desc">يكتب تيستات لملف، يشغّلها، ويصلّح أي فشل.</p><pre dir="ltr" lang="en">write tests for app/parsers/feed.py, run them, and fix any failures</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="test" data-h="ابنِ على التيست يكتب التيستات الأول لتدفق معيّن، وبعدين ينفّذ لحد ما تعدّي. write tests for the password reset flow first, then implement it until they pass drive implementation from tests تيستات" style="--i:21"><div class="card-top"><span class="badge">تيستات</span></div><h3>ابنِ على التيست</h3><p class="desc">يكتب التيستات الأول لتدفق معيّن، وبعدين ينفّذ لحد ما تعدّي.</p><pre dir="ltr" lang="en">write tests for the password reset flow first, then implement it until they pass</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="test" data-h="كمّل من تقرير التغطية يقرا تقرير التغطية ويضيف تيستات لأقل الملفات تغطية لحد ما توصل ٨٠٪. read coverage/coverage-summary.json and add tests for the lowest-covered files until each is above 80% fill gaps from a coverage report تيستات" style="--i:22"><div class="card-top"><span class="badge">تيستات</span></div><h3>كمّل من تقرير التغطية</h3><p class="desc">يقرا تقرير التغطية ويضيف تيستات لأقل الملفات تغطية لحد ما توصل ٨٠٪.</p><pre dir="ltr" lang="en">read coverage/coverage-summary.json and add tests for the lowest-covered files until each is above 80%</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="انقل نمط في المشروع يلاقي كل مكان محتاج يتغيّر وينقل الكود من api قديم لواحد جديد. migrate everything from the old logging api to the structured logger: identify every place that needs to change, then make the changes migrate a pattern across the codebase إعادة هيكلة" style="--i:23"><div class="card-top"><span class="badge">إعادة هيكلة</span></div><h3>انقل نمط في المشروع</h3><p class="desc">يلاقي كل مكان محتاج يتغيّر وينقل الكود من API قديم لواحد جديد.</p><pre dir="ltr" lang="en">migrate everything from the old logging API to the structured logger: identify every place that needs to change, then make the changes</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="انقل كود للغة تانية يحوّل موديول من python لـrust بنفس الواجهة وسلوك التيستات. port this python module to rust, keeping the same public api and test behavior port code to another language إعادة هيكلة" style="--i:24"><div class="card-top"><span class="badge">إعادة هيكلة</span></div><h3>انقل كود للغة تانية</h3><p class="desc">يحوّل موديول من Python لـRust بنفس الواجهة وسلوك التيستات.</p><pre dir="ltr" lang="en">port this Python module to Rust, keeping the same public API and test behavior</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="حسّن برقم واضح ينزّل p95 من ٢ ثانية لأقل من ٥٠٠ مللي. optimize the search query to bring p95 latency from 2s down to under 500ms optimize against a measurable target إعادة هيكلة" style="--i:25"><div class="card-top"><span class="badge">إعادة هيكلة</span></div><h3>حسّن برقم واضح</h3><p class="desc">ينزّل p95 من ٢ ثانية لأقل من ٥٠٠ مللي.</p><pre dir="ltr" lang="en">optimize the search query to bring p95 latency from 2s down to under 500ms</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="صلّح باج بصري زرار الدخول خارج ٢٠ بكسل برّه الكارت على الموبايل. يصلّحه. the login button extends 20px beyond the card border on mobile. fix it. fix a precise visual bug إعادة هيكلة" style="--i:26"><div class="card-top"><span class="badge">إعادة هيكلة</span></div><h3>صلّح باج بصري</h3><p class="desc">زرار الدخول خارج ٢٠ بكسل برّه الكارت على الموبايل. يصلّحه.</p><pre dir="ltr" lang="en">the login button extends 20px beyond the card border on mobile. fix it.</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="review" data-h="راجع قبل الكوميت يراجع التغييرات غير المكمّتة ويعلّم أي حاجة شكلها خطر قبل ما تكمّت. review my uncommitted changes and flag anything that looks risky before i commit review your changes before you commit مراجعة" style="--i:27"><div class="card-top"><span class="badge">مراجعة</span><span class="badge start">ابدأ من هنا</span></div><h3>راجع قبل الكوميت</h3><p class="desc">يراجع التغييرات غير المكمّتة ويعلّم أي حاجة شكلها خطر قبل ما تكمّت.</p><pre dir="ltr" lang="en">review my uncommitted changes and flag anything that looks risky before I commit</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="review" data-h="راجع pr يلخّص اللي اتغيّر في الـpr ويطلعلك قايمة ملاحظات. review pr #247 and summarize what changed, then list any concerns review a pull request مراجعة" style="--i:28"><div class="card-top"><span class="badge">مراجعة</span></div><h3>راجع PR</h3><p class="desc">يلخّص اللي اتغيّر في الـPR ويطلعلك قايمة ملاحظات.</p><pre dir="ltr" lang="en">review PR #247 and summarize what changed, then list any concerns</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">محتاج gh CLI مسجّل دخول، أو GitHub ككونكتور.</p></article><article class="card" data-s="review" data-h="راجع تغييرات الإنفرا تحط output بتاع terraform وهو يقولك هيعمل إيه وفي حاجة هتعمل مشكلة. here is my terraform plan output. what is this going to do, and is anything here going to cause problems? review infrastructure changes before applying مراجعة" style="--i:29"><div class="card-top"><span class="badge">مراجعة</span></div><h3>راجع تغييرات الإنفرا</h3><p class="desc">تحط output بتاع Terraform وهو يقولك هيعمل إيه وفي حاجة هتعمل مشكلة.</p><pre dir="ltr" lang="en">here is my Terraform plan output. what is this going to do, and is anything here going to cause problems?</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">الصق output بتاع Terraform قبل البرومبت.</p></article><article class="card" data-s="review" data-h="مراجعة أمنية يشغّل subagent يراجع مجلد الـapi على مشاكل أمنية ويقول لقى إيه. use a subagent to review src/api/ for security issues and report what it finds run a security review with a subagent مراجعة" style="--i:30"><div class="card-top"><span class="badge">مراجعة</span></div><h3>مراجعة أمنية</h3><p class="desc">يشغّل subagent يراجع مجلد الـAPI على مشاكل أمنية ويقول لقى إيه.</p><pre dir="ltr" lang="en">use a subagent to review src/api/ for security issues and report what it finds</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="review" data-h="امسك الملاحظات بدري يراجع مستند تسويقي على ادعاءات مش مدعومة ونسب ناقصة ومخالفات براند. review launch-post.md for unsupported claims, missing attributions, and brand-guideline issues and list anything i should fix before it goes to legal catch issues before formal review مراجعة" style="--i:31"><div class="card-top"><span class="badge">مراجعة</span></div><h3>امسك الملاحظات بدري</h3><p class="desc">يراجع مستند تسويقي على ادعاءات مش مدعومة ونسب ناقصة ومخالفات براند.</p><pre dir="ltr" lang="en">review launch-post.md for unsupported claims, missing attributions, and brand-guideline issues and list anything I should fix before it goes to legal</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="review" data-h="صحّح المسار تقوله: ده مش صح، التوقيع لازم يفضل متوافق للخلف. جرّب طريقة تانية. that is not right: the function signature needs to stay backward-compatible. try a different approach course-correct a wrong approach توجيه" style="--i:32"><div class="card-top"><span class="badge">توجيه</span></div><h3>صحّح المسار</h3><p class="desc">تقوله: ده مش صح، التوقيع لازم يفضل متوافق للخلف. جرّب طريقة تانية.</p><pre dir="ltr" lang="en">that is not right: the function signature needs to stay backward-compatible. try a different approach</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="review" data-h="قلّل نطاق التغيير ده كتير. خلّي التغييرات في منطق التحقق بس وارجع الباقي. that is too much. keep only the changes to the validation logic in src/forms/ and undo your other edits narrow the scope of a change توجيه" style="--i:33"><div class="card-top"><span class="badge">توجيه</span></div><h3>قلّل نطاق التغيير</h3><p class="desc">ده كتير. خلّي التغييرات في منطق التحقق بس وارجع الباقي.</p><pre dir="ltr" lang="en">that is too much. keep only the changes to the validation logic in src/forms/ and undo your other edits</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="review" data-h="حوّل التصحيح لقاعدة يكتب القاعدة في claude.md عشان الغلطة متتكرّرش. you keep using default exports when this project uses named exports. add a rule to claude.md so this stops happening turn a correction into a rule توجيه" style="--i:34"><div class="card-top"><span class="badge">توجيه</span></div><h3>حوّل التصحيح لقاعدة</h3><p class="desc">يكتب القاعدة في CLAUDE.md عشان الغلطة متتكرّرش.</p><pre dir="ltr" lang="en">you keep using default exports when this project uses named exports. add a rule to CLAUDE.md so this stops happening</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="حلّ تعارضات الميرج يحل التعارضات ويشرح حافظ على إيه من كل ناحية. resolve the merge conflicts in this branch and explain what you kept from each side resolve merge conflicts جيت" style="--i:35"><div class="card-top"><span class="badge">جيت</span></div><h3>حلّ تعارضات الميرج</h3><p class="desc">يحل التعارضات ويشرح حافظ على إيه من كل ناحية.</p><pre dir="ltr" lang="en">resolve the merge conflicts in this branch and explain what you kept from each side</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="كوميت برسالة جاهزة يكمّت التغييرات برسالة تلخّص اللي عملته. commit these changes with a message that summarizes what i did commit with a generated message جيت" style="--i:36"><div class="card-top"><span class="badge">جيت</span></div><h3>كوميت برسالة جاهزة</h3><p class="desc">يكمّت التغييرات برسالة تلخّص اللي عملته.</p><pre dir="ltr" lang="en">commit these changes with a message that summarizes what I did</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="pr من تيكت يلاقي التيكت في التراكر ويفتح pr ينفّذه. find the ticket about the login timeout in our issue tracker and open a pr that implements it open a pull request from a ticket جيت" style="--i:37"><div class="card-top"><span class="badge">جيت</span></div><h3>PR من تيكت</h3><p class="desc">يلاقي التيكت في التراكر ويفتح PR ينفّذه.</p><pre dir="ltr" lang="en">find the ticket about the login timeout in our issue tracker and open a PR that implements it</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">محتاج الـissue tracker ككونكتور أو MCP.</p></article><article class="card" data-s="build" data-h="اكتب ريليز نوتس يقارن إصدارين ويطلع الريليز نوتس مقسّمة: فيتشرز، إصلاحات، تغييرات كاسرة. compare v2.3.0 to v2.4.0 and draft release notes grouped by feature, fix, and breaking change draft release notes from git history إصدار" style="--i:38"><div class="card-top"><span class="badge">إصدار</span></div><h3>اكتب ريليز نوتس</h3><p class="desc">يقارن إصدارين ويطلع الريليز نوتس مقسّمة: فيتشرز، إصلاحات، تغييرات كاسرة.</p><pre dir="ltr" lang="en">compare v2.3.0 to v2.4.0 and draft release notes grouped by feature, fix, and breaking change</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="اكتب ci يكتب github actions workflow يشغّل التيستات وينشر على staging مع كل push. write a github actions workflow that runs the tests and deploys to staging on every push to main write a ci workflow إصدار" style="--i:39"><div class="card-top"><span class="badge">إصدار</span></div><h3>اكتب CI</h3><p class="desc">يكتب GitHub Actions workflow يشغّل التيستات وينشر على staging مع كل push.</p><pre dir="ltr" lang="en">write a GitHub Actions workflow that runs the tests and deploys to staging on every push to main</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="debug" data-h="صلّح تيست فاشل تيست معيّن بيفشل: يدور على السبب ويصلّحه. the userauth test is failing, find out why and fix it find and fix a failing test ديباج" style="--i:40"><div class="card-top"><span class="badge">ديباج</span><span class="badge start">ابدأ من هنا</span></div><h3>صلّح تيست فاشل</h3><p class="desc">تيست معيّن بيفشل: يدور على السبب ويصلّحه.</p><pre dir="ltr" lang="en">the UserAuth test is failing, find out why and fix it</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="debug" data-h="حقّق في إيرور المستخدمين بيشوفوا ٥٠٠ على endpoint معيّن. يحقّق ويقول إيه اللي بيحصل. users are seeing 500 errors on /api/settings. investigate and tell me what is going on investigate a reported error ديباج" style="--i:41"><div class="card-top"><span class="badge">ديباج</span></div><h3>حقّق في إيرور</h3><p class="desc">المستخدمين بيشوفوا ٥٠٠ على endpoint معيّن. يحقّق ويقول إيه اللي بيحصل.</p><pre dir="ltr" lang="en">users are seeing 500 errors on /api/settings. investigate and tell me what is going on</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="debug" data-h="صلّح خطأ البيلد تحط رسالة الخطأ وهو يصلّح السبب الحقيقي ويتأكد إن البيلد نجح. here is a build error. fix the root cause and verify the build succeeds fix a build error at the root ديباج" style="--i:42"><div class="card-top"><span class="badge">ديباج</span></div><h3>صلّح خطأ البيلد</h3><p class="desc">تحط رسالة الخطأ وهو يصلّح السبب الحقيقي ويتأكد إن البيلد نجح.</p><pre dir="ltr" lang="en">here is a build error. fix the root cause and verify the build succeeds</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">الصق رسالة الخطأ قبل البرومبت.</p></article><article class="card" data-s="debug" data-h="حقّق في حادثة برودكشن الـcheckout بيرجّع ٥٠٠ من ساعة: يشوف اللوجز والنشرات الأخيرة والإعدادات ويقول أرجح سبب. the checkout endpoint started returning 500s an hour ago. check the logs, recent deploys, and config changes, then tell me the most likely cause investigate a production incident حادثة" style="--i:43"><div class="card-top"><span class="badge">حادثة</span></div><h3>حقّق في حادثة برودكشن</h3><p class="desc">الـcheckout بيرجّع ٥٠٠ من ساعة: يشوف اللوجز والنشرات الأخيرة والإعدادات ويقول أرجح سبب.</p><pre dir="ltr" lang="en">the checkout endpoint started returning 500s an hour ago. check the logs, recent deploys, and config changes, then tell me the most likely cause</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="debug" data-h="شخّص من سكرين شوت تحط سكرين شوت من لوحة kubernetes وهو يمشيك في سبب فشل الـpod ويطلع الأوامر. here is a screenshot of our kubernetes dashboard. walk me through why this pod is failing and give me the exact commands to fix it diagnose from a console screenshot حادثة" style="--i:44"><div class="card-top"><span class="badge">حادثة</span></div><h3>شخّص من سكرين شوت</h3><p class="desc">تحط سكرين شوت من لوحة Kubernetes وهو يمشيك في سبب فشل الـpod ويطلع الأوامر.</p><pre dir="ltr" lang="en">here is a screenshot of our Kubernetes dashboard. walk me through why this pod is failing and give me the exact commands to fix it</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">الصق أو اسحب السكرين شوت قبل البرومبت.</p></article><article class="card" data-s="debug" data-h="اسأل اللوجز بالمصري يكتب الكويري ويشغّلها ويقول إيه اللافت في تسجيلات الدخول الفاشلة آخر ٢٤ ساعة. show me all failed logins for the auth service over the past 24 hours. write the query, run it, and tell me what stands out query logs in plain english حادثة" style="--i:45"><div class="card-top"><span class="badge">حادثة</span></div><h3>اسأل اللوجز بالمصري</h3><p class="desc">يكتب الكويري ويشغّلها ويقول إيه اللافت في تسجيلات الدخول الفاشلة آخر ٢٤ ساعة.</p><pre dir="ltr" lang="en">show me all failed logins for the auth service over the past 24 hours. write the query, run it, and tell me what stands out</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">محتاج الـdata warehouse أو اللوجز ككونكتور أو MCP.</p></article><article class="card" data-s="debug" data-h="حلّل ملف بيانات يقرا ملف csv، يلخّص الأنماط، ويكتب النتايج صفحة html برسوم بيانية. read @reports/q1-signups.csv, summarize the key patterns, and write the results to an html page with charts, then open it in my browser analyze a data file بيانات" style="--i:46"><div class="card-top"><span class="badge">بيانات</span></div><h3>حلّل ملف بيانات</h3><p class="desc">يقرا ملف CSV، يلخّص الأنماط، ويكتب النتايج صفحة HTML برسوم بيانية.</p><pre dir="ltr" lang="en">read @reports/q1-signups.csv, summarize the key patterns, and write the results to an HTML page with charts, then open it in my browser</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">اسحب الملف في البرومبت، أو @-mention للمسار.</p></article><article class="card" data-s="debug" data-h="ولّد نسخ من الأداء يلاقي العناوين الضعيفة ويولّد ٢٠ نسخة جديدة تحت ٩٠ حرف. read @ads-performance.csv, find the underperforming headlines, and generate 20 new variations that stay under 90 characters generate variations from performance data بيانات" style="--i:47"><div class="card-top"><span class="badge">بيانات</span></div><h3>ولّد نسخ من الأداء</h3><p class="desc">يلاقي العناوين الضعيفة ويولّد ٢٠ نسخة جديدة تحت ٩٠ حرف.</p><pre dir="ltr" lang="en">read @ads-performance.csv, find the underperforming headlines, and generate 20 new variations that stay under 90 characters</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div><p class="note">اسحب الملف في البرومبت، أو @-mention للمسار.</p></article><article class="card" data-s="build" data-h="حوّل مهمة متكررة لـskill يعمل /precommit يشغّل اللينتر والتيستات ويكتب رسالة كوميت. create a /precommit skill for this project that runs the linter and tests, then drafts a commit message turn a recurring task into a skill أتمتة" style="--i:48"><div class="card-top"><span class="badge">أتمتة</span></div><h3>حوّل مهمة متكررة لـskill</h3><p class="desc">يعمل /precommit يشغّل اللينتر والتيستات ويكتب رسالة كوميت.</p><pre dir="ltr" lang="en">create a /precommit skill for this project that runs the linter and tests, then drafts a commit message</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="ضيف hook hook يشغّل prettier بعد كل تعديل على ملف .ts أو .tsx. write a hook that runs prettier after every edit to a .ts or .tsx file add a hook for repeat behavior أتمتة" style="--i:49"><div class="card-top"><span class="badge">أتمتة</span></div><h3>ضيف hook</h3><p class="desc">hook يشغّل prettier بعد كل تعديل على ملف .ts أو .tsx.</p><pre dir="ltr" lang="en">write a hook that runs prettier after every edit to a .ts or .tsx file</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="اربط أداة بـmcp يوصل متتبّع الأخطاء عبر mcp عشان يقرا الـstack traces على طول. connect our error tracker via mcp so you can read its stack traces directly connect a tool with mcp أتمتة" style="--i:50"><div class="card-top"><span class="badge">أتمتة</span></div><h3>اربط أداة بـMCP</h3><p class="desc">يوصل متتبّع الأخطاء عبر MCP عشان يقرا الـstack traces على طول.</p><pre dir="ltr" lang="en">connect our error tracker via MCP so you can read its stack traces directly</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article><article class="card" data-s="build" data-h="سجّل اللي اتعلمناه يلخّص الجلسة ويقترح إيه يتضاف لـclaude.md. summarize what we did this session and suggest what to add to claude.md capture what to remember for next time أتمتة" style="--i:51"><div class="card-top"><span class="badge">أتمتة</span></div><h3>سجّل اللي اتعلمناه</h3><p class="desc">يلخّص الجلسة ويقترح إيه يتضاف لـCLAUDE.md.</p><pre dir="ltr" lang="en">summarize what we did this session and suggest what to add to CLAUDE.md</pre><div class="card-foot"><button class="copy" aria-label="انسخ البرومبت"><span class="ico"></span><span class="lbl">انسخ</span></button></div></article></main>
+  <p class="empty" id="empty">مفيش برومبت مطابق. جرّب كلمة تانية، أو اطلب منّي تحت.</p>
+
+  <section class="cta">
+    <h4>مش لاقي اللي بتدور عليه؟ اطلب مني</h4>
+    <p>قوللي عايز برومبت بيعمل إيه، وأنا أظبّطهولك على شغلك.</p>
+    <a href="https://t.me/instinct_telegram_bot" target="_blank" rel="noopener">كلّمني على تيليجرام</a>
+  </section>
+
+  <footer class="src">
+    البرومبتات من توثيق Anthropic الرسمي ·
+    <a href="https://code.claude.com/docs/en/prompt-library" target="_blank" rel="noopener">Prompt library</a>
+  </footer>
+</div>
+<div class="toast" id="toast">اتنسخ ✓</div>
+
+<script>
+(function(){
+  var grid=document.getElementById('grid'),
+      cards=[].slice.call(grid.querySelectorAll('.card')),
+      tabs=[].slice.call(document.querySelectorAll('.tab')),
+      q=document.getElementById('q'),
+      empty=document.getElementById('empty'),
+      toast=document.getElementById('toast'),
+      count=document.getElementById('count'),
+      stage='all';
+
+  function ai(n){
+    return String(n).replace(/[0-9]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+
+  function apply(){
+    var term=(q.value||'').trim().toLowerCase(), shown=0, searching=term.length>0;
+    cards.forEach(function(c){
+      var okS = searching ? true : (stage==='all' || c.dataset.s===stage),
+          okQ = !term || c.dataset.h.indexOf(term)>-1;
+      var ok = okS && okQ;
+      c.classList.toggle('hide', !ok);
+      if(ok){ shown++; c.style.animation='none'; c.offsetHeight; c.style.animation=''; c.style.animationDelay=(shown*14)+'ms'; }
+    });
+    empty.classList.toggle('on', shown===0);
+    count.textContent = searching
+      ? (shown? ai(shown)+' نتيجة في كل المراحل' : 'مفيش نتايج')
+      : (stage==='all' ? ai(shown)+' برومبت' : ai(shown)+' برومبت في المرحلة دي');
+  }
+
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      stage=t.dataset.s;
+      apply();
+    });
+  });
+
+  var timer;
+  q.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(apply, 90); });
+  document.addEventListener('keydown', function(e){
+    if(e.key==='/' && document.activeElement!==q){ e.preventDefault(); q.focus(); }
+    if(e.key==='Escape' && document.activeElement===q){ q.value=''; apply(); q.blur(); }
+  });
+
+  function flash(btn, ok){
+    var lbl=btn.querySelector('.lbl'), old=lbl.textContent;
+    if(ok){
+      btn.classList.add('done'); lbl.textContent='اتنسخ';
+      toast.textContent='اتنسخ ✓'; toast.classList.add('on');
+      setTimeout(function(){ btn.classList.remove('done'); lbl.textContent=old; toast.classList.remove('on'); }, 1500);
+    } else {
+      lbl.textContent='علّم وانسخ'; toast.textContent='معلش، النسخ اتمنع — النص محدَّد';
+      toast.classList.add('on');
+      setTimeout(function(){ lbl.textContent=old; toast.classList.remove('on'); }, 2200);
+    }
+  }
+
+  function legacy(text, btn){
+    var ta=document.createElement('textarea'), ok=false;
+    ta.value=text; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    try{ ok=document.execCommand('copy'); }catch(err){ ok=false; }
+    document.body.removeChild(ta);
+    flash(btn, ok);
+  }
+
+  function copyText(text, btn){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){ flash(btn, true); },
+                                               function(){ legacy(text, btn); });
+    } else { legacy(text, btn); }
+  }
+
+  grid.addEventListener('click', function(e){
+    var btn=e.target.closest('.copy'); if(!btn) return;
+    e.preventDefault();
+    copyText(btn.closest('.card').querySelector('pre').textContent, btn);
+  });
+
+  apply();
+})();
+</script>
+</body>
+</html>
