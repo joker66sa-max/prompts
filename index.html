@@ -225,16 +225,20 @@ footer.src a{color:var(--dim); text-decoration:none; border-bottom:1px dotted rg
     if(e.key==='Escape' && document.activeElement===q){ q.value=''; apply(); q.blur(); }
   });
 
+  var flashTimer;
   function flash(btn, ok){
-    var lbl=btn.querySelector('.lbl'), old=lbl.textContent;
+    var lbl=btn.querySelector('.lbl');
+    clearTimeout(flashTimer);
     if(ok){
       btn.classList.add('done'); lbl.textContent='اتنسخ';
       toast.textContent='اتنسخ ✓'; toast.classList.add('on');
-      setTimeout(function(){ btn.classList.remove('done'); lbl.textContent=old; toast.classList.remove('on'); }, 1500);
+      flashTimer=setTimeout(function(){
+        btn.classList.remove('done'); lbl.textContent='انسخ'; toast.classList.remove('on');
+      }, 1500);
     } else {
-      lbl.textContent='علّم وانسخ'; toast.textContent='معلش، النسخ اتمنع — النص محدَّد';
-      toast.classList.add('on');
-      setTimeout(function(){ lbl.textContent=old; toast.classList.remove('on'); }, 2200);
+      btn.classList.remove('done'); lbl.textContent='علّم وانسخ';
+      toast.textContent='معلش، النسخ اتمنع — النص محدَّد'; toast.classList.add('on');
+      flashTimer=setTimeout(function(){ lbl.textContent='انسخ'; toast.classList.remove('on'); }, 2400);
     }
   }
 
@@ -243,16 +247,17 @@ footer.src a{color:var(--dim); text-decoration:none; border-bottom:1px dotted rg
     ta.value=text; ta.setAttribute('readonly','');
     ta.style.position='fixed'; ta.style.top='0'; ta.style.left='0'; ta.style.opacity='0';
     document.body.appendChild(ta);
-    ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+    ta.focus(); ta.select();
+    try{ ta.setSelectionRange(0, text.length); }catch(e){}
     try{ ok=document.execCommand('copy'); }catch(err){ ok=false; }
     document.body.removeChild(ta);
     flash(btn, ok);
   }
 
   function copyText(text, btn){
+    flash(btn, true);                       /* show feedback at once, like a native copy */
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ flash(btn, true); },
-                                               function(){ legacy(text, btn); });
+      navigator.clipboard.writeText(text).then(null, function(){ legacy(text, btn); });
     } else { legacy(text, btn); }
   }
 
